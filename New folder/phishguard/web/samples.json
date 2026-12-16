@@ -1,0 +1,62 @@
+[
+  [
+    "Bank alert",
+    "Suspicious text message",
+    "message",
+    "Your account will be blocked today. Verify your details now at https://bank-verify-now.test/confirm"
+  ],
+  [
+    "Package delivery",
+    "Unexpected delivery fee",
+    "message",
+    "Your parcel is on hold. Pay a small delivery fee at https://parcel-fee-pay.test/pay to reschedule delivery."
+  ],
+  [
+    "Campus update",
+    "Routine university email",
+    "email",
+    "From: Student Office <office@campus.test>\nSubject: New lab schedule\n\nThe computer science lab will meet in Room 12 on Wednesday at 10 AM. Please bring your notebooks."
+  ],
+  [
+    "Account recovery",
+    "Misleading URL",
+    "url",
+    "https://paypal.com.account-check.example.test/signin"
+  ],
+  [
+    "Payment reminder",
+    "Email with a different reply address",
+    "email",
+    "From: Accounts <billing@company.test>\nReply-To: office@unrelated.test\nSubject: Revised invoice\n\nPlease wire the payment to our new bank account today."
+  ],
+  [
+    "Code request",
+    "Roman Urdu",
+    "message",
+    "Apna OTP mujhe bhej do, bank account verify karna hai."
+  ],
+  [
+    "Verification code",
+    "Urdu",
+    "message",
+    "اپنا او ٹی پی ابھی بھیج دیں۔"
+  ],
+  [
+    "Family message",
+    "Compare Standard and High",
+    "message",
+    "Hi Mum, I dropped my phone in water. This is my new number, can you text me here?"
+  ],
+  [
+    "Safety reminder",
+    "A negated request",
+    "message",
+    "Never share your OTP with anyone."
+  ],
+  [
+    "Mixed inbox",
+    "Four examples ranked by score",
+    "batch",
+    "Lunch at noon?\nhttps://secure-login-demo.test\nNever share your OTP with anyone.\nPlease share your OTP with the agent right away."
+  ]
+]

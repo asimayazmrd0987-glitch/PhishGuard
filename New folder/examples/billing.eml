@@ -1,0 +1,10 @@
+From: Example Billing <accounts@campus.test>
+To: Example Recipient <recipient@example.test>
+Reply-To: Payments <orders@other.test>
+Subject: Revised invoice
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Please wire this invoice to the new bank account.</p>
+<a href="https://billing-demo.test/review">https://campus.test</a>
+</body></html>

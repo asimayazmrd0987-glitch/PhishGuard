@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="session" content="__TOKEN__" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PhishGuard · Threat scanner</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to scanner</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#scanner"
+          ><img src="mark.svg" width="32" height="36" alt="" />PhishGuard</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#scanner" data-page="scanner" aria-current="page"><i data-icon="scan"></i>Scanner</a
+          ><a href="#history" data-page="history"><i data-icon="history"></i>History</a
+          ><a href="#rules" data-page="rules"><i data-icon="book"></i>Rulebook</a>
+        </nav>
+        <div class="utilities">
+          <button
+            id="privacy"
+            aria-label="Local privacy details"
+            class="online"
+            title="Local privacy details"
+          >
+            <b></b><span>Local mode</span></button
+          ><span class="divider"></span
+          ><button class="icon" id="theme" aria-label="Switch to dark theme" title="Switch theme">
+            <i data-icon="moon"></i></button
+          ><button class="icon" id="help" aria-label="Help and shortcuts" title="Help and shortcuts">
+            <i data-icon="help"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="workspace" tabindex="-1">
+      <aside role="alert" id="offline" hidden>
+        Could not load the local scanner. Restart PhishGuard and open the new address.
+      </aside>
+      <section id="scanner" class="page">
+        <div class="intro">
+          <div>
+            <h1>Threat scanner</h1>
+            <p>Check links, messages, and emails for signs of phishing or scams.</p>
+          </div>
+          <div class="controls">
+            <button class="quiet" id="sensitivityInfo" title="How sensitivity works">
+              <i data-icon="sliders"></i>Sensitivity
+            </button>
+            <div class="toggle" role="group" aria-label="Sensitivity">
+              <button data-profile="standard" aria-pressed="false">Standard</button
+              ><button data-profile="high" aria-pressed="true"><i data-icon="bars"></i>High</button>
+            </div>
+          </div>
+        </div>
+        <div class="split">
+          <section class="input panel" aria-label="New scan">
+            <div class="tabs" role="group" aria-label="Input type">
+              <button data-kind="auto" aria-pressed="true">
+                <i data-icon="sparkle"></i>Auto<span>-detect</span>
+              </button>
+              <button data-kind="url" aria-pressed="false"><i data-icon="link"></i>URL</button>
+              <button data-kind="message" aria-pressed="false"><i data-icon="message"></i>Message</button>
+              <button data-kind="email" aria-pressed="false"><i data-icon="mail"></i>Email</button>
+              <button data-kind="batch" aria-pressed="false"><i data-icon="layers"></i>Batch</button>
+            </div>
+            <div class="entry">
+              <div class="editor" id="editor">
+                <textarea
+                  id="text"
+                  name="text"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  dir="auto"
+                  aria-label="Text to scan"
+                  placeholder="Paste a link, message, or email here…"
+                ></textarea>
+                <div class="editorBar">
+                  <button id="paste" class="mini"><i data-icon="paste"></i>Paste</button>
+                  <button id="openFile" class="mini" title="Open a .txt or .eml file">
+                    <i data-icon="upload"></i>Import file</button
+                  ><input hidden id="file" type="file" accept=".eml,.txt,text/plain,message/rfc822" />
+                  <span id="count">0 characters</span
+                  ><button class="icon" id="clear" hidden aria-label="Clear input" title="Clear input">
+                    <i data-icon="x"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="error" role="alert" hidden></div>
+              <div class="actions">
+                <span class="muted"><i data-icon="lock"></i>Stays on this device</span>
+                <button class="primary" id="scan" disabled>
+                  <i data-icon="scan"></i><span id="cta">Scan now</span><kbd>Ctrl ↵</kbd>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section class="panel result" id="result" aria-label="Risk analysis" tabindex="-1">
+            <div class="waiting">
+              <div class="top">
+                <h2><i data-icon="activity"></i>Risk analysis</h2>
+                <span class="idle"><b></b>Standby</span>
+              </div>
+              <div class="picture"><img src="radar.svg" alt="" width="460" height="288" /></div>
+              <div class="bottom">
+                <h3>Ready to scan</h3>
+                <p>Your risk score and findings will appear here.</p>
+              </div>
+            </div>
+            <div id="out" hidden></div>
+          </section>
+        </div>
+        <div id="live" class="sr" role="status" aria-live="polite"></div>
+        <section class="examples">
+          <div class="sectionTitle">
+            <h2>Try an example</h2>
+            <button class="quiet teal" id="more">All examples<i data-icon="arrow"></i></button>
+          </div>
+          <div class="samples">
+            <button data-sample="0">
+              <img src="bank.svg" alt="" /><span
+                ><strong>Bank alert</strong><small>Suspicious text message</small></span
+              ><i data-icon="arrowUp"></i>
+            </button>
+            <button data-sample="1">
+              <img src="parcel.svg" alt="" /><span
+                ><strong>Package delivery</strong><small>Unexpected delivery fee</small></span
+              ><i data-icon="arrowUp"></i>
+            </button>
+            <button data-sample="2">
+              <img src="school.svg" alt="" /><span
+                ><strong>Campus update</strong><small>Routine university email</small></span
+              ><i data-icon="arrowUp"></i>
+            </button>
+          </div>
+        </section>
+      </section>
+      <section id="history" class="page" hidden>
+        <div class="intro">
+          <div>
+            <h1>Scan history</h1>
+            <p>Up to 100 reports in this tab. Refreshing clears them.</p>
+          </div>
+          <div class="controls">
+            <button class="mini" id="exportAll"><i data-icon="download"></i>Export JSON</button
+            ><button class="mini" id="clearAll"><i data-icon="trash"></i>Clear history</button>
+          </div>
+        </div>
+        <div class="panel content">
+          <div class="sectionTitle">
+            <h2 id="total">No scans yet</h2>
+            <select id="level" aria-label="Risk filter">
+              <option value="">All risk levels</option>
+              <option>CRITICAL</option>
+              <option>HIGH</option>
+              <option>MEDIUM</option>
+              <option>LOW</option>
+            </select>
+          </div>
+          <div id="records"></div>
+        </div>
+      </section>
+      <section id="rules" class="page" hidden>
+        <div class="intro">
+          <div>
+            <h1>Detection rulebook</h1>
+            <p>Explore the local rules and how many points each one can add.</p>
+          </div>
+          <button class="mini" id="scoreHelp"><i data-icon="help"></i>How scoring works</button>
+        </div>
+        <div class="panel content">
+          <div class="filters">
+            <input
+              type="search"
+              placeholder="Search rules…"
+              id="search"
+              aria-label="Search rules"
+            /><select id="group" aria-label="Rule category">
+              <option value="">All categories</option>
+              <option>Links</option>
+              <option>Messages</option>
+              <option>Email</option>
+              <option>Keywords</option>
+              <option>Safety</option></select
+            ><span class="muted" id="rulecount"></span>
+          </div>
+          <div id="ruleList"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>PhishGuard <span id="version">v3.0</span> <em>·</em> Built by Asim Ayaz</span
+      ><button class="quiet" id="guide"><i data-icon="info"></i>How scoring works</button>
+    </footer>
+    <dialog id="modal" aria-labelledby="mt">
+      <div class="sectionTitle">
+        <h2 id="mt"></h2>
+        <button aria-label="Close dialog" class="icon" id="close"><i data-icon="x"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>

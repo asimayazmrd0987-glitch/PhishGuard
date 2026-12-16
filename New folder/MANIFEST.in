@@ -1,0 +1,18 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include requirements.txt
+include PhishGuard-Menu-User-Guide.md
+include phishguard/py.typed
+recursive-include data *.txt
+recursive-include docs *.md
+recursive-include tests *.py
+global-exclude __pycache__ *.py[cod] *.tmp
+
+recursive-include phishguard/web *.html *.css *.js *.woff *.svg *.txt *.json
+recursive-include examples *.txt *.eml *.json
+include main.py run_phishguard.bat run_dashboard.bat
+include evaluate.py
+recursive-include tools *.py
+include START-HERE.md
