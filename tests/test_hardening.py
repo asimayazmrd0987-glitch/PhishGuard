@@ -50,7 +50,7 @@ def data() -> DetectionData:
 
 class PackageTests(unittest.TestCase):
     def test_version_and_public_api(self):
-        self.assertEqual(__version__, '3.0.0')
+        self.assertEqual(__version__, '3.1.0')
         self.assertTrue(issubclass(ConfigurationError, PhishGuardError))
         self.assertTrue(issubclass(ConfigurationError, RuntimeError))
         self.assertTrue(issubclass(ValidationError, ValueError))

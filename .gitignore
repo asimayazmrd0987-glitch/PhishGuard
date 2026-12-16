@@ -16,3 +16,7 @@ phishguard-session*.json
 .mypy_cache/
 .coverage
 .pytest_cache/
+node_modules/
+.vercel/
+.env*
+*.log

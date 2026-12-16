@@ -210,7 +210,7 @@ phishguard data path
 
 ```bash
 phishguard version
-# phishguard 3.0.0
+# phishguard 3.1.0
 ```
 
 Equivalent to `phishguard --version`.

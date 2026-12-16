@@ -22,7 +22,7 @@ def run(page, address):
         "request", lambda request: outside.append(request.url) if not request.url.startswith(address + "/") else None
     )
     page.goto(address)
-    page.wait_for_selector("#scan:enabled")
+    page.wait_for_selector("#scan:enabled", timeout=90000)
     pick = page.locator
 
     def click(s):
@@ -49,6 +49,25 @@ def run(page, address):
     assert "bank-verify-now" not in str(payload) and "details now" not in str(payload)
     assert payload["records"][0]["score"] == 100
     page.keyboard.press("Escape")
+    click("#out .teal")
+    wait("#graph svg")
+    assert pick("#labSelect").input_value() == "1"
+    click("#next")
+    click("#next")
+    assert pick("#visited span").all_text_contents() == ["0", "1", "3"]
+    click("#dfs")
+    click("#next")
+    click("#next")
+    assert pick("#visited span").all_text_contents() == ["0", "1", "2"]
+    click("#back")
+    click("#restart")
+    assert pick("#back").is_disabled()
+    for w in (320, 390, 768, 1366):
+        page.set_viewport_size({"width": w, "height": 865})
+        fits()
+        expect(pick("#graph svg")).to_be_visible()
+        assert pick("#graph").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    click('[data-page="scanner"]')
     click("#more")
     click("#body .row:nth-child(8)")
     wait("#out.MEDIUM")
@@ -110,7 +129,7 @@ def run(page, address):
     wait("#records .row")
     fits()
     page.reload()
-    wait("#records .empty")
+    page.wait_for_selector("#records .empty", timeout=90000)
     assert not errors and not outside, (errors, outside)
     print("UI checks passed, including download privacy, mobile layout and same-origin requests.")
 

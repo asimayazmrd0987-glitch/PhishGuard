@@ -1,0 +1,14 @@
+{
+  "name": "phishguard-dsa",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Asim Ayaz's browser-local PhishGuard DSA project",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-site.mjs",
+    "preview": "node tools/serve-site.mjs"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}

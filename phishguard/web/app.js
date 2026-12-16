@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const all = (s) => Array.from(document.querySelectorAll(s));
 const paths = {
+  network: 'M9 3h6v6H9zM12 9v4M5 17v-4h14v4M2 17h6v5H2zM16 17h6v5h-6z',
   scan: 'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M3 12h18',
   history: 'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2',
   book: 'M12 6C9 4 5 4 2 5v14q5-2 10 0 5-2 10 0V5q-5-2-10 1v13',
@@ -64,6 +65,17 @@ function button(label, cls, action, symbol) {
   return b;
 }
 const lesson = window.PHISHGUARD_LESSON;
+const browser = window.PhishBrowser;
+let labId = '',
+  walk = 'bfs',
+  step = 0;
+function waiting(on) {
+  $('preparing').hidden = !on || !browser;
+  all(
+    '[data-sample],#more,[data-profile],#sensitivityInfo,#scoreHelp,#guide,#labView button,#labSelect',
+  ).forEach((b) => (b.disabled = on));
+}
+waiting(true);
 let examples = [];
 const placeholders = {
   auto: 'Paste a link, message, or email here…',
@@ -89,12 +101,13 @@ function showError(msg = '') {
   $('error').hidden = !msg;
 }
 function show(page) {
-  if (!['scanner', 'rules', 'history'].includes(page)) page = 'scanner';
+  if (!['scanner', 'lab', 'rules', 'history'].includes(page)) page = 'scanner';
   all('.page').forEach((el) => (el.hidden = el.id !== page));
   all('[data-page]').forEach((el) => {
     if (el.dataset.page === page) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
+  if (page === 'lab' && config) renderLab();
   if (page === 'history') renderHistory();
   if (page === 'rules' && config) renderRules();
   window.scrollTo(0, 0);
@@ -165,7 +178,7 @@ function scoring() {
         config.trusted +
         ' reference domains and ' +
         config.watchlist +
-        ' watchlist entries. The bundled watchlist is synthetic. You can edit the data folder and restart the app.',
+        ' watchlist entries. The bundled watchlist is synthetic. The project owner can edit the data folder before building the app.',
     ],
     [
       'Limits',
@@ -178,7 +191,9 @@ $('privacy').onclick = () =>
   info('Local mode', [
     [
       'Only this computer',
-      'This browser passes input to a Python process on 127.0.0.1. PhishGuard makes no external requests, follows no links and opens no attachments.',
+      browser
+        ? 'Python runs inside this tab using Pyodide. The website downloads the engine and its rule files. Scans stay inside a browser worker. The host can see web requests for site assets.'
+        : 'This browser passes input to a Python process on 127.0.0.1. PhishGuard makes no external requests, follows no links and opens no attachments.',
     ],
     [
       'You control the record',
@@ -457,6 +472,15 @@ function report(r) {
   buttons.append(
     button('Save JSON', 'primary', () => save([shareable(r)], 'report-' + r.id), 'download'),
     button('Print / PDF', 'mini', () => window.print(), 'print'),
+    button(
+      'DSA Lab',
+      'mini',
+      () => {
+        modal.close();
+        openLab(r.id);
+      },
+      'network',
+    ),
   );
   box.append(buttons);
   if (r.domains?.length)
@@ -471,7 +495,10 @@ function single(r) {
   const head = node('div', 'top'),
     heading = node('h2', '', 'Risk analysis');
   heading.prepend(icon('activity'));
-  head.append(heading, node('small', '', 'Scan #' + r.id));
+  head.append(
+    heading,
+    button('DSA Lab', 'quiet teal', () => openLab(r.id), 'network'),
+  );
   const items = node('div');
   for (const i of r.indicators.slice(0, 2)) {
     const line = node('div', 'pair');
@@ -544,6 +571,13 @@ async function scan(scroll = true) {
         return;
       }
       data = JSON.parse(JSON.stringify(lesson.results[sensitivity][n]));
+    } else if (browser) {
+      data = await browser.scan({ text: text.value, kind, sensitivity });
+      if (token !== run) return;
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
     } else {
       const response = await fetch('/scan', {
         method: 'POST',
@@ -567,6 +601,9 @@ async function scan(scroll = true) {
     document.querySelector('.waiting').hidden = true;
     $('out').hidden = false;
     const first = data.results[0];
+    labId = String(first.id);
+    step = 0;
+    if (!$('lab').hidden) renderLab();
     if (kind === 'batch') batch(data);
     else single(first);
     $('live').textContent =
@@ -581,7 +618,11 @@ async function scan(scroll = true) {
       $('result').scrollIntoView({ block: 'nearest' });
   } catch (err) {
     if (token === run)
-      showError('Scanner unavailable. Check that the Python window is open, then reload this page.');
+      showError(
+        browser
+          ? 'Could not run the browser scanner. Reload and try again.'
+          : 'Scanner unavailable. Check that the Python window is open, then reload this page.',
+      );
   } finally {
     if (token === run) {
       busy = false;
@@ -632,6 +673,9 @@ $('clearAll').onclick = () => {
   btns.append(
     button('Clear history', 'primary', () => {
       records = [];
+      labId = '';
+      step = 0;
+      renderLab();
       $('level').value = '';
       reset();
       text.value = '';
@@ -701,18 +745,250 @@ async function init() {
       document.querySelector('.actions .muted').replaceChildren(icon('book'), 'Sample cases only');
       document.querySelector('kbd').hidden = true;
       $('editor').ondrop = null;
+    } else if (browser) {
+      config = await browser.ready;
     } else {
       const r = await fetch('/config');
       if (!r.ok) throw Error();
       config = await r.json();
     }
+    waiting(false);
     examples = config.samples;
     profile(config.sensitivity);
     $('version').textContent = 'v' + config.version;
     changed();
     show(location.hash.slice(1));
   } catch {
+    $('preparing').hidden = true;
     $('offline').hidden = false;
   }
 }
 init();
+
+// The node order comes from Python's Graph.bfs and Graph.dfs. The UI only
+// replays it, showing which node the queue or stack will return next.
+function openLab(id) {
+  labId = String(id);
+  step = 0;
+  if (location.hash === '#lab') renderLab();
+  else location.hash = 'lab';
+}
+$('labSelect').onchange = () => {
+  labId = $('labSelect').value;
+  step = 0;
+  renderLab();
+};
+for (const algorithm of ['bfs', 'dfs']) {
+  $(algorithm).onclick = () => {
+    walk = algorithm;
+    step = 0;
+    renderLab();
+  };
+}
+$('next').onclick = () => {
+  step++;
+  renderLab();
+};
+$('back').onclick = () => {
+  step = Math.max(0, step - 1);
+  renderLab();
+};
+$('restart').onclick = () => {
+  step = 0;
+  renderLab();
+};
+function renderLab() {
+  if (!config) return;
+  const currentReport = records.find((r) => String(r.id) === labId) || config.lab;
+  if (!currentReport?.graph) return;
+  const filter = $('labSelect');
+  if (
+    filter.options.length !== records.length + 1 ||
+    filter.options[1]?.value !== String(records[0]?.id)
+  ) {
+    filter.replaceChildren(new Option('Example · Bank alert', ''));
+    for (const r of records)
+      filter.add(
+        new Option('Scan #' + r.id + ' · ' + names[r.type] + ' · ' + r.score + '/100', String(r.id)),
+      );
+  }
+  filter.value = currentReport.id ? String(currentReport.id) : '';
+  const g = currentReport.graph,
+    order = g[walk],
+    queue = walk === 'bfs';
+  step = Math.min(step, order.length - 1);
+  const chosen = order[step],
+    visited = order.slice(0, step + 1);
+  const children = (i) => g.edges.filter(([a]) => a === i).map(([, b]) => b);
+  const label = (i) => {
+    const n = g.nodes[i];
+    if (i === 0) return n.name + ' scan';
+    if (n.kind === 'RULE') return title({ id: n.name });
+    return n.name;
+  };
+  for (const algo of ['bfs', 'dfs']) $(algo).setAttribute('aria-pressed', String(algo === walk));
+  $('algorithm').textContent = queue ? 'Breadth-first search' : 'Depth-first search';
+  $('position').textContent = step + 1 + ' / ' + order.length;
+  $('explain').textContent = queue
+    ? 'A queue visits the closest nodes first. It finishes one level before moving to the next.'
+    : 'A stack follows one branch as far as it can before returning to the next unexplored branch.';
+  $('chosen').textContent = chosen + ' · ' + label(chosen);
+  const n = g.nodes[chosen];
+  $('stepText').textContent =
+    chosen === 0
+      ? 'Start at the scan. Its neighbors group related warning signs.'
+      : n.kind === 'RULE'
+        ? 'This rule contributed ' +
+          n.weight +
+          ' points before the overall cap. ' +
+          (config.rules[n.name]?.description || '')
+        : 'This category contains ' + children(chosen).length + ' displayed rule(s).';
+  const frontier = [0];
+  for (const index of visited) {
+    frontier.shift();
+    if (queue) frontier.push(...children(index));
+    else frontier.unshift(...children(index));
+  }
+  $('queueTitle').textContent = queue ? 'Queue · front first' : 'Stack · top first';
+  for (const [id, seq] of [
+    ['frontier', frontier],
+    ['visited', visited],
+  ]) {
+    const el = $(id);
+    el.replaceChildren();
+    for (const i of seq) {
+      const chip = node('span', i === chosen ? 'hot' : '', String(i));
+      chip.title = label(i);
+      el.append(chip);
+    }
+    if (!seq.length) el.append(node('small', '', 'Empty'));
+  }
+  $('restart').disabled = $('back').disabled = step === 0;
+  $('next').disabled = step === order.length - 1;
+  const narrow = $('diagram').clientWidth < 585;
+  const groups = children(0),
+    points = [[narrow ? 19 : 85, 0]],
+    spacing = narrow ? 43 : 54;
+  let y = 36;
+  for (const group of groups) {
+    const leaves = children(group);
+    points[group] = [narrow ? 102 : 268, y + ((leaves.length - 1) * spacing) / 2];
+    for (const i of leaves) {
+      points[i] = [narrow ? 254 : 530, y];
+      y += spacing;
+    }
+    y += 9;
+  }
+  const height = Math.max(130, y - 29);
+  points[0][1] = height / 2;
+  const diagram = svg('svg', {
+    viewBox: '0 0 ' + (narrow ? 340 : 696) + ' ' + height,
+    role: 'img',
+    'aria-label': 'Scan graph, ' + g.nodes.length + ' nodes. Visiting ' + label(chosen),
+  });
+  for (const [a, b] of g.edges) {
+    const [ax, ay] = points[a],
+      [bx, by] = points[b],
+      middle = (ax + bx) / 2;
+    diagram.append(
+      svg('path', {
+        d: 'M' + ax + ' ' + ay + ' C' + middle + ' ' + ay + ' ' + middle + ' ' + by + ' ' + bx + ' ' + by,
+        class: visited.includes(b) ? 'used' : '',
+      }),
+    );
+  }
+  g.nodes.forEach((item, i) => {
+    const [x, cy] = points[i],
+      width = narrow
+        ? i === 0
+          ? 34
+          : item.kind === 'GROUP'
+            ? 95
+            : 162
+        : i === 0
+          ? 148
+          : item.kind === 'GROUP'
+            ? 164
+            : 302,
+      left = x - width / 2;
+    const box = svg('g', { class: chosen === i ? 'selected' : visited.includes(i) ? 'seen' : '' });
+    box.append(
+      svg('rect', { x: left, y: cy - (narrow ? 16 : 19), width, height: narrow ? 32 : 38, rx: 9 }),
+    );
+    const t = svg('text', { x: left + (narrow ? 6 : 11), y: cy + 5 });
+    let name = i + '  ' + label(i);
+    if (item.kind === 'RULE' && name.length > 31) name = name.slice(0, 30) + '…';
+    if (narrow) {
+      name = i === 0 ? ' 0' : i + ' ' + label(i).replace('Keyword · ', '');
+      if (item.kind === 'RULE' && name.length > 17) name = name.slice(0, 16) + '…';
+      if (item.kind === 'GROUP' && name.length > 12) name = name.slice(0, 11) + '…';
+    }
+    const tip = svg('title', {});
+    tip.textContent = label(i);
+    box.append(tip);
+    t.textContent = name;
+    box.append(t);
+    if (item.kind === 'RULE') {
+      const score = svg('text', { x: left + width - (narrow ? 5 : 10), y: cy + 5, 'text-anchor': 'end' });
+      score.textContent = '+' + item.weight;
+      box.append(score);
+    }
+    diagram.append(box);
+  });
+  $('graph').classList.toggle('narrow', narrow);
+  $('graph').replaceChildren(diagram);
+  $('graphNote').textContent =
+    g.nodes.length +
+    ' nodes · ' +
+    g.edges.length +
+    ' edges · O(V + E) traversal.' +
+    (g.omitted
+      ? ' Showing the 9 highest-weight rules.'
+      : g.nodes.length === 1
+        ? ' No matching rules. Try the bank alert example.'
+        : ' Visit numbers correspond to node IDs.');
+  if (!$('concepts').children.length) {
+    const cards = [
+      [
+        'Trie',
+        'Find keywords',
+        config.trieNodes +
+          ' trie nodes store the keyword list. Checking one word takes O(L) for L characters.',
+      ],
+      [
+        'Hash table',
+        'Check a domain',
+        'The custom table hashes a name to a bucket. In a well-distributed table, lookup averages O(1) for bounded keys.',
+      ],
+      [
+        'KMP & Rabin–Karp',
+        'Match text',
+        'KMP searches phrases in O(n + m). Rabin–Karp compares rolling hashes and verifies matching substrings.',
+      ],
+      [
+        'Edit distance',
+        'Spot look-alikes',
+        'Levenshtein counts character edits between names. A pair of lengths m and n takes O(mn) time.',
+      ],
+      [
+        'Custom set & merge sort',
+        'Rank the evidence',
+        'The set removes duplicate rule IDs. Stable merge sort orders k indicators by weight in O(k log k).',
+      ],
+      [
+        'Max-heap',
+        'Prioritize batches',
+        'Heapify builds a queue in O(n). Each pop costs O(log n). Earlier input lines win ties.',
+      ],
+    ];
+    for (const [algorithm, task, details] of cards) {
+      const article = node('article', 'panel');
+      article.append(node('div', 'group', algorithm), node('h3', '', task), node('p', '', details));
+      $('concepts').append(article);
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (config && !$('lab').hidden) renderLab();
+});

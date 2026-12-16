@@ -1,4 +1,6 @@
-# PhishGuard 3 · Five-minute demonstration
+# PhishGuard 3.1 · Five-minute demonstration
+
+**Hosted DSA demo.** Open your production domain, choose Bank alert, then DSA Lab. Advance twice in BFS to visit nodes 0, 1 and 3. Choose DFS and advance twice to visit 0, 1 and 2. The graph is identical. The order changes because a queue processes older entries first while a stack gives new children priority. This graph is an explanation of the score. It never changes the score. The instructions below also work with the local edition.
 
 **Asim Ayaz · Data structures and algorithms**
 

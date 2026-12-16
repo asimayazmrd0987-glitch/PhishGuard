@@ -2,6 +2,14 @@
 
 All notable changes to the Python edition are documented here. The format follows the spirit of Keep a Changelog, and the project uses semantic versioning for the Python package.
 
+## [3.1.0] — 2026-12-16
+
+- Added a static Vercel build that runs the Python engine in a browser worker with a pinned, self-hosted Pyodide dependency.
+- Shared the analysis and configuration code between the desktop and browser builds.
+- Added an interactive DSA Lab with real Python BFS and DFS traversal orders, a bounded indicator graph and queue and stack views.
+- Batch priority now uses the project's own max-heap with stable line-number tie breaking.
+- Added browser versus native result comparisons and a deployment guide.
+
 ## [3.0.0] — 2026-12-16
 
 - Added an offline, loopback-only dashboard with light and dark themes, sample reports, import, batch results, searchable rules, session history, JSON export and printing.

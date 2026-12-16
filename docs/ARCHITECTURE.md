@@ -1,5 +1,9 @@
 # Architecture and code tour
 
+## Version 3.1
+
+The hosted build uses tools/build-site.mjs to bundle an explicit set of Python modules and public data. site/worker.mjs starts Pyodide and passes JSON values to the Python scanner. User input is never inserted into Python source. The shared scanner_api module supplies the same report to both this worker and the desktop loopback server. lab.py constructs a small graph of matched indicator IDs and groups. No raw input appears in the educational graph.
+
 ## Version 3 additions
 
 The dashboard uses a local browser with bundled assets. Its JSON endpoint passes the requested profile to the same ScanService as the CLI. Email inspection first extracts bounded text, HTML destinations and metadata indicators in mail.py. The context rules in signals.py supplement the existing analyzers before scoring. The dashboard builds a small response containing explanations and observed domains. Tab history keeps only the summary. The terminal retains its separate history and graph.

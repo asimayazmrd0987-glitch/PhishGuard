@@ -2,9 +2,13 @@
 
 This document describes what PhishGuard 3.0 does and does not protect. It is an educational, local heuristic analyzer, not a security control, antivirus engine or threat-intelligence service.
 
+## Browser hosting
+
+The web build loads its own Python runtime, scripts, public engine code and reference lists from the hosting origin. Browser scans execute inside a dedicated worker. The application sends no submitted text, URLs or files to the hosting provider. Hosting logs can contain normal asset requests and connection metadata. A browser extension or modified host could have access to inputs. Avoid real secrets. The packaged developer server and terminal are local tools only. Never expose their ports to public traffic.
+
 ## Supported versions
 
-These notes describe the distributed version 3.0.0.
+These notes describe the distributed version 3.1.0.
 
 ## Threat model
 

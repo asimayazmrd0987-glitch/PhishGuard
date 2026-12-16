@@ -16,3 +16,6 @@ include main.py run_phishguard.bat run_dashboard.bat
 include evaluate.py
 recursive-include tools *.py
 include START-HERE.md
+include DEPLOY-VERCEL.md package.json package-lock.json vercel.json
+recursive-include site *.mjs *.js *.txt
+recursive-include tools *.mjs

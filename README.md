@@ -1,12 +1,20 @@
-# PhishGuard 3.0 · Local phishing and scam screening
+# PhishGuard 3.1 · Data structures and algorithms for phishing screening
 
-**Asim Ayaz · Python 3.10+ · Standard library runtime · MIT**
+**Asim Ayaz · Python 3.10+ · Standard library desktop runtime · MIT**
 
 Scan links, messages and email locally. The dashboard shows a score, the reasons behind it and ways to verify a request. Use the project to study data structures, compare sensitivity policies and discuss false alarms.
 
 [Start here](START-HERE.md) · [Class demonstration](docs/PRESENTATION.md) · [Viva questions](docs/VIVA.md) · [CLI](docs/CLI.md) · [Privacy](docs/SECURITY.md)
 
-## Start the dashboard
+## Host the browser edition on Vercel
+
+Follow [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md). Import the folder that contains package.json and vercel.json. Select **Other**. Vercel runs the npm build and publishes **dist**. A browser worker runs the same Python code locally using Pyodide. The server sends visitors the application, including the scanner source and configured rule files. Never put secrets into this project.
+
+Open **DSA Lab** from a scan report to see its scored indicators as a graph. Compare a queue in BFS with a stack in DFS, step through the visit order and explore the complexity notes. Batch ranking now uses the custom max-heap. The terminal also retains its separate multi-scan relationship graph.
+
+To test the browser build locally, use Node.js 22 or 24 and run `npm ci --ignore-scripts`, `npm run build`, then `npm run preview`. The website downloads its Python runtime on first use. The desktop edition below runs without this download.
+
+## Start the desktop dashboard
 
 On Windows, extract the project and double-click **run_dashboard.bat**. Or run the following in this folder.
 
@@ -249,6 +257,6 @@ The Python code preserves the architecture and intended behavior of the C++ edit
 
 ## Credits and background
 
-This release extends the PhishGuard Python 2.0 source from [Asim Ayaz’s repository](https://github.com/asimayazmrd0987-glitch/PhishGuard/tree/fa48c1db73ead4513ef5bcb12746a84807073a28/PhishGuard-Python). The project retains the original MIT license. Bundled DM Sans fonts use the SIL Open Font License included in phishguard/web.
+This release extends the PhishGuard Python 2.0 source from [Asim Ayaz’s repository](https://github.com/asimayazmrd0987-glitch/PhishGuard/tree/fa48c1db73ead4513ef5bcb12746a84807073a28/PhishGuard-Python). The project retains the original MIT license. The hosted build bundles an unmodified Pyodide runtime and Python under their respective licenses in site/licenses. Bundled DM Sans fonts use the SIL Open Font License included in phishguard/web.
 
 For background on consumer warning signs and independent verification, see the [FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams). Microsoft describes [fake verification prompts](https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Behavior%3AWin32%2FClickFix). Neither source supplies or validates the weights, which are classroom design choices.

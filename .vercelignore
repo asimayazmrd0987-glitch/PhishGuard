@@ -1,0 +1,11 @@
+node_modules
+dist
+.venv
+.env*
+__pycache__
+*.pyc
+phishguard_history.txt
+*.eml
+*.log
+.git
+*.egg-info

@@ -1,5 +1,9 @@
 # Viva / oral-exam preparation
 
+**What runs on Vercel?** The build collects the scanner code, rules, page and Python runtime into static files. The browser runs Python in a Web Worker. No submitted message is sent to a scan API.
+
+**How does the DSA lab work?** The scanner uses a custom adjacency-list graph. The root is the scan. Its children represent categories. Their children are individual weighted indicators. Python traverses this bounded tree with BFS and DFS. Both take O(V + E) time. Batch sorting uses the custom max-heap and earlier input lines break ties.
+
 **What does PhishGuard do?** It locally analyzes link and message text for heuristic phishing/scam signs and explains which indicators contribute to a 0–100 risk score.
 
 **Why use a hash table?** Trusted domains, threat entries and configuration values need frequent key lookups. Separate chaining handles collisions; average lookup is O(1), though worst-case lookup is O(n).

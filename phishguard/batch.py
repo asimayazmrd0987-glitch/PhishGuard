@@ -1,21 +1,23 @@
 """Shared batch scanning used by the terminal UI and the CLI."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
 from .engine import ScanService
+from .ds import MaxHeap
 from .logging_setup import get_logger
 from .reporting import analysis_result_to_dict, clip_text
 from .types import AnalysisResult, InputType
 from .text_utils import trim
 
-_log = get_logger('batch')
+_log = get_logger("batch")
 
 
 def looks_like_url(line: str) -> bool:
     """Match the interactive UI's deliberately simple URL/message heuristic."""
-    return bool(line) and ' ' not in line and ('://' in line or '.' in line)
+    return bool(line) and " " not in line and ("://" in line or "." in line)
 
 
 @dataclass(frozen=True)
@@ -34,7 +36,10 @@ class BatchResult:
 
     def ranked_items(self) -> list[BatchItem]:
         """Highest score first; stable for equal scores by original line order."""
-        return sorted(self.items, key=lambda item: (-item.result.score, item.line_number))
+        heap = MaxHeap(
+            self.items, less=lambda a, b: (a.result.score, -a.line_number) < (b.result.score, -b.line_number)
+        )
+        return [heap.pop() for _ in range(len(heap))]
 
     @property
     def max_item(self) -> Optional[BatchItem]:
@@ -45,15 +50,15 @@ class BatchResult:
         items = []
         for item in self.ranked_items():
             rendered = analysis_result_to_dict(item.result, redact=redact)
-            items.append({'line': item.line_number, 'input': rendered['input'], 'result': rendered})
+            items.append({"line": item.line_number, "input": rendered["input"], "result": rendered})
         return {
-            'items': items,
-            'scanned': len(self.items),
-            'skipped': self.skipped,
-            'errors': [{'line': line, 'message': message} for line, message in self.errors],
-            'max_score': max_item.result.score if max_item else 0,
-            'max_level': max_item.result.level.name if max_item else None,
-            'limit_reached': self.limit_reached,
+            "items": items,
+            "scanned": len(self.items),
+            "skipped": self.skipped,
+            "errors": [{"line": line, "message": message} for line, message in self.errors],
+            "max_score": max_item.result.score if max_item else 0,
+            "max_level": max_item.result.level.name if max_item else None,
+            "limit_reached": self.limit_reached,
         }
 
 
@@ -71,12 +76,12 @@ def scan_lines(
     ``errors`` rather than aborting the whole batch.
     """
     if max_items is not None and max_items < 1:
-        raise ValueError('max_items must be positive')
+        raise ValueError("max_items must be positive")
 
     result = BatchResult()
     for line_number, raw in enumerate(lines, 1):
         line = trim(raw)
-        if not line or line.startswith('#'):
+        if not line or line.startswith("#"):
             result.skipped += 1
             continue
         if max_items is not None and len(result.items) >= max_items:
@@ -92,7 +97,7 @@ def scan_lines(
             else:
                 analysis = service.scan_message(line, InputType.MESSAGE)
         except (ValueError, KeyError) as exc:
-            _log.debug('line %d rejected: %s', line_number, exc)
+            _log.debug("line %d rejected: %s", line_number, exc)
             result.errors.append((line_number, str(exc)))
             continue
         result.items.append(BatchItem(line_number, line, analysis))
@@ -100,24 +105,23 @@ def scan_lines(
 
 
 def format_batch_result(batch: BatchResult, *, input_width: int = 60) -> str:
-    lines = ['Ranked by risk (priority queue):']
+    lines = ["Ranked by risk (priority queue):"]
     if not batch.items:
-        lines.append('(no scannable lines)')
+        lines.append("(no scannable lines)")
     for rank, item in enumerate(batch.ranked_items(), 1):
         lines.append(
-            f'{rank:>3}. {item.result.level.name:<9}{item.result.score:>3}  '
-            f'{clip_text(item.input, input_width)}'
+            f"{rank:>3}. {item.result.level.name:<9}{item.result.score:>3}  {clip_text(item.input, input_width)}"
         )
     details = []
     if batch.skipped:
-        details.append(f'{batch.skipped} blank/comment line(s) skipped')
+        details.append(f"{batch.skipped} blank/comment line(s) skipped")
     if batch.errors:
-        details.append(f'{len(batch.errors)} line(s) rejected')
+        details.append(f"{len(batch.errors)} line(s) rejected")
     if batch.limit_reached:
-        details.append('item limit reached')
+        details.append("item limit reached")
     if details:
-        lines.append('(' + '; '.join(details) + ')')
-    return '\n'.join(lines)
+        lines.append("(" + "; ".join(details) + ")")
+    return "\n".join(lines)
 
 
-__all__ = ['BatchItem', 'BatchResult', 'looks_like_url', 'scan_lines', 'format_batch_result']
+__all__ = ["BatchItem", "BatchResult", "looks_like_url", "scan_lines", "format_batch_result"]

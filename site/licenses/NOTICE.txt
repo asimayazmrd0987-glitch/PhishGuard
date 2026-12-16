@@ -1,0 +1,7 @@
+The browser build hosts an unmodified Pyodide runtime from the npm package pyodide 314.0.8.
+MPL 2.0, see Pyodide.txt. Corresponding source and build instructions are available at
+https://github.com/pyodide/pyodide/tree/314.0.8
+Python and its standard library ship within this runtime. See Python.txt and
+https://github.com/python/cpython/tree/3.14
+DM Sans is bundled under the SIL Open Font License. See dm-sans-OFL.txt.
+PhishGuard code is MIT licensed. See PhishGuard.txt.

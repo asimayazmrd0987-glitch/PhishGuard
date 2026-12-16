@@ -1425,3 +1425,274 @@ body:has(dialog[open]) {
     display: none;
   }
 }
+/* Vercel edition and DSA teaching tools */
+.preparing {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 14px;
+}
+.preparing::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+#labView {
+  grid-template-columns: minmax(0, 1.72fr) minmax(330px, 1fr);
+  align-items: stretch;
+}
+#labView > .panel,
+#concepts article {
+  padding: 23px;
+}
+#diagram {
+  display: flex;
+  flex-direction: column;
+}
+#graph {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  overflow: auto;
+  padding: 12px 0;
+}
+#graph svg {
+  width: 100%;
+  min-width: 555px;
+  height: auto;
+  font:
+    600 14px DM,
+    sans-serif;
+}
+#graph path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+#graph path.used {
+  stroke: var(--green);
+}
+#graph rect {
+  fill: var(--soft);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+#graph text {
+  fill: var(--secondary);
+}
+#graph .selected rect {
+  fill: var(--cta);
+  stroke: var(--cta);
+}
+#graph .selected text {
+  fill: white;
+}
+#graph .seen rect {
+  fill: var(--tint);
+  stroke: var(--green);
+}
+#graph .seen text {
+  fill: var(--green);
+}
+#lab p:not(.intro p) {
+  font-size: 14px;
+  color: var(--secondary);
+}
+#lab p#graphNote {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+#traversal h2 {
+  font-size: 19px;
+}
+#traversal h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+#traversal .tag {
+  flex: none;
+}
+#explain,
+#concepts p {
+  margin-top: 8px;
+}
+.activeStep {
+  margin: 19px 0;
+  padding: 16px 18px;
+  background: var(--tint);
+  border-radius: 12px;
+}
+.activeStep strong {
+  font-size: 17px;
+  color: var(--green);
+  display: block;
+  margin-bottom: 5px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 28px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.chips span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.chips .hot {
+  color: white;
+  background: var(--cta);
+  border-color: var(--cta);
+}
+#traversal .buttonRow {
+  margin-top: 22px;
+  gap: 8px;
+}
+#next {
+  margin-left: auto;
+}
+#concepts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+#concepts .group {
+  color: var(--green);
+  font-weight: 700;
+}
+#labSelect {
+  max-width: 100%;
+}
+@media (max-width: 1150px) {
+  nav {
+    gap: 21px;
+  }
+  .bar {
+    gap: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  #labView {
+    grid-template-columns: 1fr;
+  }
+  #concepts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .online span {
+    display: none;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav a {
+    font-size: 14px;
+    gap: 6px;
+  }
+}
+@media (max-width: 850px) {
+  nav a i {
+    display: none;
+  }
+  .bar {
+    gap: 5px;
+  }
+}
+@media (max-width: 740px) {
+  .bar {
+    gap: 0;
+  }
+  nav {
+    gap: 8px;
+  }
+  #labView > .panel,
+  #concepts article {
+    padding: 16px;
+  }
+  #graph svg {
+    min-width: 515px;
+  }
+  #graph {
+    padding: 14px 0;
+  }
+  #labView #traversal .buttonRow {
+    gap: 6px;
+  }
+  #labView .mini {
+    padding: 9px 10px;
+  }
+  #next {
+    padding: 9px 10px;
+  }
+  #diagram h2 {
+    font-size: 16px;
+  }
+  #labSelect {
+    width: 100%;
+  }
+}
+@media (max-width: 530px) {
+  #concepts {
+    grid-template-columns: 1fr;
+  }
+  #labView > .panel {
+    padding: 14px;
+  }
+  #labView #diagram .toggle button {
+    padding: 5px 10px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  #next i {
+    display: none;
+  }
+  #labView .buttonRow {
+    gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  #traversal h2 {
+    font-size: 16px;
+  }
+  #labView .mini,
+  #next {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #diagram h2 {
+    font-size: 15px;
+  }
+}
+
+#graph.narrow svg {
+  min-width: 0;
+  font-size: 12px;
+}
+#graph.narrow {
+  overflow: visible;
+}
+@media (max-width: 420px) {
+  #graph.narrow svg {
+    width: 100%;
+  }
+  #labView #diagram {
+    padding: 12px;
+  }
+}

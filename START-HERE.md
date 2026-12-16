@@ -1,4 +1,6 @@
-# Start PhishGuard 3.0
+# Start PhishGuard 3.1
+
+For the hosted website, follow [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md). The instructions below run the separate local desktop edition.
 
 ## Windows
 

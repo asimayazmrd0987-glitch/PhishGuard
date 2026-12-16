@@ -19,6 +19,7 @@
         >
         <nav aria-label="Workspace">
           <a href="#scanner" data-page="scanner" aria-current="page"><i data-icon="scan"></i>Scanner</a
+          ><a href="#lab" data-page="lab"><i data-icon="network"></i>DSA Lab</a
           ><a href="#history" data-page="history"><i data-icon="history"></i>History</a
           ><a href="#rules" data-page="rules"><i data-icon="book"></i>Rulebook</a>
         </nav>
@@ -43,6 +44,9 @@
       <aside role="alert" id="offline" hidden>
         Could not load the local scanner. Restart PhishGuard and open the new address.
       </aside>
+      <div id="preparing" class="preparing" role="status" hidden>
+        Loading Python and the scanner in this browser…
+      </div>
       <section id="scanner" class="page">
         <div class="intro">
           <div>
@@ -141,6 +145,51 @@
               ><i data-icon="arrowUp"></i>
             </button>
           </div>
+        </section>
+      </section>
+      <section id="lab" class="page" hidden>
+        <div class="intro">
+          <div>
+            <h1>DSA Lab</h1>
+            <p>Trace the algorithms behind a scan, one step at a time.</p>
+          </div>
+          <select id="labSelect" aria-label="Scan to explore"></select>
+        </div>
+        <div id="labView" class="split">
+          <section class="panel" id="diagram">
+            <div class="sectionTitle">
+              <h2>Evidence graph</h2>
+              <div class="toggle" role="group" aria-label="Traversal">
+                <button id="bfs" aria-pressed="true">BFS</button
+                ><button id="dfs" aria-pressed="false">DFS</button>
+              </div>
+            </div>
+            <div id="graph"></div>
+            <p id="graphNote"></p>
+          </section>
+          <section class="panel" id="traversal">
+            <div class="sectionTitle">
+              <h2 id="algorithm"></h2>
+              <span class="tag" id="position"></span>
+            </div>
+            <p id="explain"></p>
+            <div class="activeStep" aria-live="polite">
+              <strong id="chosen"></strong>
+              <p id="stepText"></p>
+            </div>
+            <h3 id="queueTitle"></h3>
+            <div id="frontier" class="chips"></div>
+            <h3>Visit order</h3>
+            <div id="visited" class="chips"></div>
+            <div class="buttonRow">
+              <button class="mini" id="restart">Reset</button><button class="mini" id="back">Back</button
+              ><button class="primary" id="next">Next step<i data-icon="arrow"></i></button>
+            </div>
+          </section>
+        </div>
+        <section class="examples">
+          <h2>Inside the scanner</h2>
+          <div id="concepts"></div>
         </section>
       </section>
       <section id="history" class="page" hidden>

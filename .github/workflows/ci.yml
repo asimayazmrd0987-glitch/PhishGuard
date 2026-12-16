@@ -39,3 +39,15 @@ jobs:
           phishguard --version
           phishguard data validate --json
           phishguard scan "https://paypa1.com/signin" --json --no-history --fail-on high || test $? -eq 1
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: test -f dist/index.html && test -s dist/runtime/pyodide.asm.wasm
