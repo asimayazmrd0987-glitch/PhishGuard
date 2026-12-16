@@ -1,3 +1,0 @@
--r requirements.txt
-# Optional, relatively large dependency for offline speech-to-text.
-faster-whisper>=1.0.3
