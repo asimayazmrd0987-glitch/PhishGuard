@@ -124,7 +124,7 @@ def rabin_karp_search(text: str, pattern: str, comparisons: Optional[list[int]] 
 
 
 def merge_sort(items: list[T], less: Callable[[T, T], bool]) -> list[T]:
-    """Stable in-place merge sort; returns the same list for convenience."""
+    """Stable merge sort that mutates and returns the list; uses O(n) auxiliary space."""
     n = len(items)
     if n <= 1: return items
     mid = n // 2

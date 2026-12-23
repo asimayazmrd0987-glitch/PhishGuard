@@ -20,8 +20,8 @@ def _next_prime(n: int) -> int:
 
 
 def _fnv1a(value: Any) -> int:
-    """FNV-1a 64-bit hash for string-like keys."""
-    data = str(value).encode('utf-8', errors='replace')
+    """Mix Python's hash with FNV-1a so equal hashable keys hash alike."""
+    data = str(hash(value)).encode('ascii')
     h = 14695981039346656037
     for b in data:
         h ^= b
@@ -37,7 +37,7 @@ class _HashNode(Generic[K, V]):
 
 
 class HashTable(Generic[K, V]):
-    """Separate-chaining hash table. Average insert/find/remove: O(1)."""
+    """Separate-chaining hash table. Average insert/find/remove: O(1). Default keys must be hashable; a custom hash must give equal keys equal hashes."""
     def __init__(self, initial_buckets: int = 17, max_load_factor: float = .75,
                  hash_func: Callable[[K], int] = _fnv1a):
         self._buckets: list[Optional[_HashNode[K, V]]] = [None] * _next_prime(max(3, initial_buckets))

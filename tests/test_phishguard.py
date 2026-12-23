@@ -78,6 +78,18 @@ class DataStructureTests(unittest.TestCase):
         self.assertFalse(table.remove('missing'))
         self.assertGreater(table.bucket_count, 3)
 
+    def test_hash_equal_keys(self):
+        table = HashTable()
+        self.assertEqual(table._hash(1), table._hash(True))
+        self.assertTrue(table.insert(1, 'first'))
+        self.assertEqual(table.find(True), 'first')
+        self.assertFalse(table.insert(True, 'updated'))
+        self.assertEqual(len(table), 1)
+        self.assertEqual(table.find(1.0), 'updated')
+        self.assertTrue(table.remove(True))
+        self.assertEqual(len(table), 0)
+        self.assertRaises(TypeError, table.insert, [], 'x')
+
     def test_custom_set(self):
         s = CustomSet([1, 2, 2])
         self.assertEqual(len(s), 2)
